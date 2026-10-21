@@ -3,7 +3,7 @@ set -o pipefail
 shopt -s extglob
 shopt -s nullglob
 
-source ~/extraimports
+source ~/.extraimports
 for file in ~/extraimports.d/*; do
 	source $file
 done
