@@ -1,6 +1,11 @@
 ### this file gets turned into ~/.extraimports
 ### global config file
-## overwrite variables used in extraimports such as function_exclude_list or file but don't use export
+## overwrite variables used in extraimports such as function_exclude_list or file to name a few but don't use export
+## note: you can also define functions here if you prefer
 ## example:
 # file=extraimportsource
 
+## defaults below for modification:
+# function_exclude_list=(get_available check_if_available helppage)
+# file = eis
+# disable_pwd_config_checking=false

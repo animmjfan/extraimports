@@ -9,10 +9,14 @@ done
 
 function_exclude_list=(get_available check_if_available helppage)
 file=eis
+disable_pwd_config_checking=false
 
 source ~/.extraimports
-if [[ -f "extraimports_config" ]]; then
-	source extraimports_config
+
+if [[ $disable_pwd_config_checking == false ]]; then
+	if [[ -f "extraimports_config" ]]; then
+		source extraimports_config
+	fi
 fi
 
 get_available () {
