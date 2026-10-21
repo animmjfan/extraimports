@@ -1,0 +1,110 @@
+#!/bin/bash
+set -o pipefail
+shopt -s extglob
+shopt -s nullglob
+
+source ~/extraimports
+for file in ~/extraimports.d/*; do
+	source $file
+done
+
+function_exclude_list=(get_available check_if_available helppage)
+file=eis
+
+get_available () {
+	available=$(declare -F)
+	available=($(echo $available | sed 's/declare -f //g'))
+	for function in ${function_exclude_list[@]}; do
+		available=($(echo ${available[@]} | sed "s/$function//"))
+	done
+	echo "${available[@]}"
+}
+check_if_available () { # should be run with $*
+	available=($(get_available))
+	isavailable="false"
+	for ei in ${available[@]}; do # ei stands for "extraimport" as in a singular extraimport
+		if [[ "$ei" == "$2" ]]; then
+			isavailable="true"
+		fi
+	done
+	echo $isavailable
+}
+helppage () {
+	helpstring="
+Options include:
+  help - shows this help page
+  list - lists avaiable extraimports
+  apply (extraimport_name) - applies extraimport named extraimport_name
+  newsh (extraimport_name) [shell] - applies and runs extraimport named extraimport_name in a new shell with optional name of shell to skip menu
+  run - alias of newsh
+
+Note: extraimports definitions are defined in ~/extraimports or ~/extraimports.d"
+	case $1 in
+		nooption)
+			prelude="Please run with an option!
+			"
+			;;
+		invalidoption)
+			prelude="Invalid option: $2
+			"
+			;;
+		manualhelp)
+			prelude="This script must be ran with an option.
+			"
+			;;
+	esac
+	result="$prelude""$helpstring"
+	echo "$result"
+}
+
+if [[ -z "$1" ]]; then
+	echo "$(helppage nooption)"
+	exit 1
+elif [[ "$1" == "help" ]]; then
+	echo "$(helppage manualhelp)"
+	exit 0
+elif [[ "$1" == "list" ]]; then
+	available=$(get_available)
+	echo "Available extraimports: $available"
+	exit 0
+elif [[ "$1" == "apply" ]]; then
+	if [[ "$(check_if_available $*)" == "false" ]]; then
+		echo "$2 not defined!"
+		exit 2
+	fi
+	$2 apply
+	cat > $file << EOF
+$(echo "$(export)")
+
+rm $file
+EOF
+	if [[ $? == 0 ]]; then
+		exit 0
+	else
+		echo "Cat write failed!"
+		exit 1
+	fi
+elif [[ "$1" == "newsh" ]] || [[ "$1" == "run" ]]; then
+	if [[ "$(check_if_available $*)" == "false" ]]; then
+		echo "$2 not defined!"
+		exit 2
+	fi
+	$2 newsh
+	if [[ -z "$3" ]]; then
+		read -p "Choose a shell ($SHELL): " shellchoice
+		if [[ -z "$shellchoice" ]]; then
+			shellchoice=$SHELL
+		fi
+	else
+		shellchoice=$3
+	fi
+	which $shellchoice &> /dev/null
+	if [[ $? == 1 ]]; then
+		echo "Invalid shell choice!"
+		exit 1
+	fi
+	$shellchoice
+else
+	echo "$(helppage invalidoption $1)"
+	exit 1
+fi
