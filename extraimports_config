@@ -1,0 +1,6 @@
+### this file gets turned into ~/.extraimports
+### global config file
+## overwrite variables used in extraimports such as function_exclude_list or file but don't use export
+## example:
+# file=extraimportsource
+

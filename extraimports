@@ -3,13 +3,17 @@ set -o pipefail
 shopt -s extglob
 shopt -s nullglob
 
-source ~/.extraimports
 for file in ~/extraimports.d/*; do
 	source $file
 done
 
 function_exclude_list=(get_available check_if_available helppage)
 file=eis
+
+source ~/.extraimports
+if [[ -f "extraimports_config" ]]; then
+	source extraimports_config
+fi
 
 get_available () {
 	available=$(declare -F)
