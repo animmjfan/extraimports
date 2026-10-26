@@ -3,7 +3,7 @@ set -o pipefail
 shopt -s extglob
 shopt -s nullglob
 
-for file in ~/extraimports.d/*; do
+for file in ~/.extraimports.d/*; do
 	source $file
 done
 
@@ -46,7 +46,7 @@ Options include:
   newsh (extraimport_name) [shell] - applies and runs extraimport named extraimport_name in a new shell with optional name of shell to skip menu
   run - alias of newsh
 
-Note: extraimports definitions are defined in ~/extraimports or ~/extraimports.d"
+Note: extraimports definitions are defined in ~/.extraimports or ~/.extraimports.d"
 	case $1 in
 		nooption)
 			prelude="Please run with an option!
