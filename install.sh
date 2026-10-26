@@ -17,7 +17,7 @@ Arguments include:
   -h --help        - shows this help page
   -p --installDIR  - where to install the main script. (takes an operand) (default: ~/.local/bin)
   -y --yes         - automatically accept all yes/no prompts
-  -q --quiet       - silence all standard output (assumes --yes)
+  -q --quiet       - silence all standard (INFO) output (warnings, errors, and input will stil be outputed)
   -s --silent      - silence all output including errors (assumes --yes)
 
 Note: currently other files are always copied to user home directory."
@@ -126,6 +126,23 @@ input() {
 	esac
 }
 
+check() {
+	if [[ $? != 0 ]]
+	then
+		output err "Failed!!"
+		exit 1
+	fi
+}
+
+run() {
+	local cmd="$1"
+	if $silent
+	then 
+		cmd=${cmd}" &>/dev/null"
+	fi
+	${cmd}
+}
+
 ##### default assignments start
 installDIR=$HOME/.local/bin/
 autoYes=false
@@ -154,7 +171,6 @@ do
 			;;
 		"--quiet" | "-q")
 			quiet=true
-			autoYes=true
 			;;
 		"--silent" | "-s")
 			silent=true
@@ -183,18 +199,57 @@ then
 else
 	# does not exist (MEH)
 	output warn "installDIR not found!"
-	input defaultTo=y resType=return autoexit=n prompt="Create installDIR? (${installDIR}) [Y/n]: "
+	input defaultTo=y resType=discard autoexit=n prompt="Create installDIR? (${installDIR}) [Y/n]: "
 	output info "Creating..."
 	if $silent
 	then 
-		mkdir $installDIR &>/dev/null
+		mkdir -p $installDIR &>/dev/null
 	else
-		mkdir $installDIR
+		mkdir -p $installDIR
 	fi
-	if [[ $? != 0 ]]
-	then
-		output err "Failed to create!!"
-		exit 1
-	fi
+	check
+	output info "Done."
 fi
 ##### check installDIR end
+
+##### installation start
+output info "Copying main script..."
+if [[ -f "${installDIR}/extraimports" ]]
+then
+	output warn "Main file already exists!"
+	if input defaultTo=n resType=return prompt="Replace? [y/N]: "
+	then
+		run "cp ./extraimports ${installDIR}"
+		check
+		ouput info "Done."
+	else output info "Skipped."
+	fi
+fi
+output info "Copying config file..."
+if [[ -f "${HOME}/.extraimports" ]]
+then
+	output warn "Config file already exists!"
+	if input defaultTo=y resType=return prompt="Skip? [Y/n]: "
+	then output info "Skipped."
+	else
+		run "cp ./extraimports_config $HOME/.extraimports"
+		check
+		ouput info "Done."
+
+		output info "Patching config file..."
+		run "sed -i '1d' $HOME/.extraimports"
+		check
+		output info "Done."
+	fi
+fi
+output info "Creating config directory..."
+if [[ -d "${HOME}/.extraimports.d" ]]
+then output warn "Config directory already exists! Skipped."
+else
+	run "mkdir -p $HOME/.extraimports.d/"
+	check
+	ouput info "Done."
+fi
+output info "Complete."
+exit 0
+##### installation end
