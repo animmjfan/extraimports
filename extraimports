@@ -20,25 +20,25 @@ if [[ $disable_pwd_config_checking == false ]]; then
 fi
 
 get_available () {
-	available=$(declare -F)
-	available=($(echo $available | sed 's/declare -f //g'))
+	local available=$(declare -F)
+	local available=($(echo $available | sed 's/declare -f //g'))
 	for function in ${function_exclude_list[@]}; do
-		available=($(echo ${available[@]} | sed "s/$function//"))
+		local available=($(echo ${available[@]} | sed "s/$function//"))
 	done
 	echo "${available[@]}"
 }
 check_if_available () { # should be run with $*
-	available=($(get_available))
-	isavailable="false"
+	local available=($(get_available))
+	local isavailable="false"
 	for ei in ${available[@]}; do # ei stands for "extraimport" as in a singular extraimport
 		if [[ "$ei" == "$2" ]]; then
-			isavailable="true"
+			local isavailable="true"
 		fi
 	done
 	echo $isavailable
 }
 helppage () {
-	helpstring="
+	local helpstring="
 Options include:
   help - shows this help page
   list - lists avaiable extraimports
@@ -49,19 +49,19 @@ Options include:
 Note: extraimports definitions are defined in ~/.extraimports or ~/.extraimports.d"
 	case $1 in
 		nooption)
-			prelude="Please run with an option!
+			local prelude="Please run with an option!
 			"
 			;;
 		invalidoption)
-			prelude="Invalid option: $2
+			local prelude="Invalid option: $2
 			"
 			;;
 		manualhelp)
-			prelude="This script must be ran with an option.
+			local prelude="This script must be ran with an option.
 			"
 			;;
 	esac
-	result="$prelude""$helpstring"
+	local result="$prelude""$helpstring"
 	echo "$result"
 }
 
